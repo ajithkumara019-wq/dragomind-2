@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DragoMind — Knight vs Dragon</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b, #090d16 75%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 820px;
+      background: rgba(30, 41, 59, 0.94);
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    .shake {
+      animation: shakeAnim 0.3s ease;
+    }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+    .title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fbbf24;
+      letter-spacing: 0.3px;
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    select, button {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    button:hover:not(:disabled) { border-color: #fbbf24; transform: translateY(-1px); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: #fbbf24;
+      color: #0f172a;
+      font-weight: 800;
+    }
+    button.danger-sm {
+      border-color: #991b1b;
+      color: #fca5a5;
+      font-size: 0.8rem;
+      padding: 5px 10px;
+    }
+    .quest-banner {
+      background: #131f38;
+      border: 1px solid #2563eb;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .quest-done {
+      background: #052e16;
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .card.boss-card {
+      border-color: #ef4444;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.25);
+    }
+    .bar-wrap {
+      height: 11px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+    .bar-knight { height: 100%; background: linear-gradient(90deg, #16a34a, #4ade80); width: 100%; transition: width 0.25s; }
+    .bar-dragon { height: 100%; background: linear-gradient(90deg, #dc2626, #f87171); width: 100%; transition: width 0.25s; }
+    .skills-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .skill-btn {
+      flex: 1 1 160px;
+      background: #172033;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .skill-btn.active-buff {
+      border-color: #38bdf8;
+      background: #0c2a3e;
+      color: #7dd3fc;
+    }
+    .level-bar {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 0.88rem;
+      color: #fde68a;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .level-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .boss-badge {
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #ef4444;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      color: #fcd34d;
+    }
+    .timer-track {
+      flex: 1;
+      height: 8px;
+      background: #334155;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      transition: width 0.25s linear;
+    }
+    .question-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .topic-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      color: #93c5fd;
+      background: #172554;
+      border: 1px solid #1d4ed8;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .rank-tag {
+      display: inline-block;
+      font-size: 0.76rem;
+      color: #fde68a;
+      background: #422006;
+      border: 1px solid #b45309;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .question { font-size: 1.06rem; font-weight: 600; margin-bottom: 14px; line-height: 1.45; }
+    button.option {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      background: #131c31;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    button.option:hover:not(:disabled) { border-color: #fbbf24; background: #1a2642; }
+    button.option.correct-ans {
+      border-color: #22c55e;
+      background: #052e16;
+      color: #bbf7d0;
+    }
+    button.option.wrong-ans {
+      border-color: #ef4444;
+      background: #450a0a;
+      color: #fecaca;
+    }
+    .review-box {
+      margin-top: 12px;
+      background: #131c31;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: none;
+    }
+    .review-box.show { display: block; }
+    .feedback {
+      font-weight: 700;
+      color: #fde68a;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .answer-line {
+      font-size: 0.92rem;
+      color: #86efac;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .explain-line {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+    .summary-card {
+      margin-top: 10px;
+      background: #172033;
+      border: 1px solid #475569;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      line-height: 1.6;
+    }
+    @media (max-width: 540px) {
+      .arena { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appBox">
+    <div class="top">
+      <div class="title">⚔️ DragoMind 🐉</div>
+      <div class="controls">
+        <select id="langSelect">
+          <option value="si">සිංහල</option>
+          <option value="en">English</option>
+        </select>
+        <select id="gradeSelect">
+          <option value="g6">Grade 6</option>
+          <option value="g7">Grade 7</option>
+          <option value="g8">Grade 8</option>
+          <option value="g9">Grade 9</option>
+          <option value="g10">Grade 10</option>
+          <option value="ol">O/L</option>
+          <option value="al">A/L</option>
+        </select>
+        <select id="modeSelect">
+          <option value="1p">1P vs Dragon</option>
+          <option value="2p">2P Turn Battle</option>
+        </select>
+        <button id="soundBtn" title="Toggle Sound">🔊 Sound</button>
+        <button class="primary" id="restartBtn">Restart</button>
+      </div>
+    </div>
+
+    <div class="quest-banner" id="questBanner">
+      <span id="questText">🎯 Daily Quest: Answer 6 questions correctly (+40 XP)</span>
+      <span id="questStatus">0 / 6</span>
+    </div>
+
+    <div class="arena">
+      <div class="card">
+        <div id="p1Label">🛡️ Knight: 100 / 100 HP</div>
+        <div class="bar-wrap"><div class="bar-knight" id="knightBar"></div></div>
+      </div>
+      <div class="card" id="dragonCard">
+        <div id="p2Label">🐉 Dragon: 100 / 100 HP</div>
+        <div class="bar-wrap"><div class="bar-dragon" id="dragonBar"></div></div>
+      </div>
+    </div>
+
+    <div class="skills-bar">
+      <button class="skill-btn" id="flameBtn">🔥 Flame Slash (Streak 2+)</button>
+      <button class="skill-btn" id="healBtn">🧪 Heal +25 HP (30 XP)</button>
+      <button class="skill-btn" id="shieldBtn">🛡️ Shield Next Hit (25 XP)</button>
+      <button class="skill-btn" id="fiftyBtn">✂️ 50/50 Hint (20 XP)</button>
+    </div>
+
+    <div class="level-bar">
+      <span id="levelInfo">Level: 1 (Q 1/6 in Level)</span>
+      <div class="level-right">
+        <span id="gradeProgress">Grade 6 Q: 1 / 100,000</span>
+        <button class="danger-sm" id="resetGradeBtn" title="Reset current grade question progress to 1">Reset Grade Q</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <span id="turnText">Turn: Player 1</span>
+      <span id="xpText">XP: 0</span>
+      <span id="streakText">Streak: 0</span>
+      <span id="highText">Best XP: 0</span>
+    </div>
+
+    <div class="timer-row">
+      <span id="timerLabel">⏱️ Time: 20s</span>
+      <div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+    </div>
+
+    <div class="question-box">
+      <div class="meta-row">
+        <span class="topic-tag" id="topicTag">Math</span>
+        <span class="rank-tag" id="rankTag">Rank: Novice Squire</span>
+      </div>
+      <div class="question" id="questionText">Loading...</div>
+      <div id="optionsList"></div>
+
+      <div class="review-box" id="reviewBox">
+        <div class="feedback" id="feedbackText"></div>
+        <div class="answer-line" id="answerText"></div>
+        <div class="explain-line" id="explainText"></div>
+        <button class="primary" id="nextBtn">Next Question →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const QUESTIONS_PER_LEVEL = 6;
+      const MAX_QUESTIONS_PER_GRADE = 100000;
+      const QUESTION_TIME_SEC = 20;
+      const DAILY_TARGET = 6;
+
+      const GRADE_LABELS = {
+        g6: { si: "6 ශ්‍රේණිය", en: "Grade 6", boost: 4 },
+        g7: { si: "7 ශ්‍රේණිය", en: "Grade 7", boost: 6 },
+        g8: { si: "8 ශ්‍රේණිය", en: "Grade 8", boost: 8 },
+        g9: { si: "9 ශ්‍රේණිය", en: "Grade 9", boost: 10 },
+        g10: { si: "10 ශ්‍රේණිය", en: "Grade 10", boost: 12 },
+        ol: { si: "සා.පෙළ (O/L)", en: "O/L", boost: 15 },
+        al: { si: "උ.පෙළ (A/L)", en: "A/L", boost: 24 }
+      };
+
+      const CUSTOM_BANK = {
+        si: [
+          {
+            g: "g6", topic: "Geography",
+            q: "ශ්‍රී ලංකාවේ පරිපාලන අගනගරය කුමක්ද?",
+            opts: ["ශ්‍රී ජයවර්ධනපුර කෝට්ටේ", "මහනුවර", "ගාල්ල", "යාපනය"],
+            ans: 0,
+            exp: "ශ්‍රී ලංකාවේ නිල පරිපාලන අගනගරය ශ්‍රී ජයවර්ධනපුර කෝට්ටේ වේ."
+          },
+          {
+            g: "g6", topic: "History",
+            q: "සීගිරිය පිහිටා ඇත්තේ කුමන දිස්ත්‍රික්කයේද?",
+            opts: ["මහනුවර", "මාතලේ", "අනුරාධපුර", "කුරුණෑගල"],
+            ans: 1,
+            exp: "සීගිරිය මාතලේ දිස්ත්‍රික්කයේ පිහිටා ඇති අතර එය කාශ්‍යප රජු හා සම්බන්ධ වේ."
+          },
+          {
+            g: "g7", topic: "Science",
+            q: "ජලයේ රසායනික සංකේතය කුමක්ද?",
+            opts: ["CO2", "H2O", "O2", "NaCl"],
+            ans: 1,
+            exp: "හයිඩ්‍රජන් පරමාණු 2ක් සහ ඔක්සිජන් පරමාණු 1ක් එක්වීමෙන් H₂O අණුව සෑදේ."
+          },
+          {
+            g: "g8", topic: "General Knowledge",
+            q: "ලෝකයේ විශාලතම සාගරය කුමක්ද?",
+            opts: ["ඉන්දියන් සාගරය", "අත්ලාන්තික් සාගරය", "පැසිෆික් සාගරය", "ආක්ටික් සාගරය"],
+            ans: 2,
+            exp: "පැසිෆික් සාගරය ලෝකයේ විශාලතම සහ ගැඹුරුම සාගරයයි."
+          },
+          {
+            g: "g9", topic: "Science",
+            q: "ශාකවල ආහාර නිපදවීමේ ක්‍රියාවලිය කුමක්ද?",
+            opts: ["ශ්වසනය", "ප්‍රභාසංස්ලේෂණය", "වාෂ්පීකරණය", "විසරණය"],
+            ans: 1,
+            exp: "හරිතප්‍රද මගින් සූර්යාලෝකය භාවිතයෙන් ආහාර සෑදීම ප්‍රභාසංස්ලේෂණයයි."
+          },
+          {
+            g: "g10", topic: "ICT",
+            q: "CPU යන්නෙහි තේරුම කුමක්ද?",
+            opts: ["Central Processing Unit", "Computer Power Unit", "Control Program Utility", "Core Processor User"],
+            ans: 0,
+            exp: "CPU යනු Central Processing Unit වන අතර එය පරිගණකයේ ප්‍රධාන සැකසුම් ඒකකයයි."
+          },
+          {
+            g: "ol", topic: "Science",
+            q: "විදුලි ධාරාව මනින ඒකකය කුමක්ද?",
+            opts: ["වෝල්ට් (V)", "ඇම්පියර් (A)", "ඕම් (Ω)", "වොට් (W)"],
+            ans: 1,
+            exp: "විදුලි ධාරාවේ SI ඒකකය ඇම්පියර් (Ampere - A) වේ."
+          },
+          {
+            g: "al", topic: "Physics",
+            q: "වේගයේ SI ඒකකය කුමක්ද?",
+            opts: ["km/h", "m/s", "N", "J"],
+            ans: 1,
+            exp: "දුර (m) සහ කාලය (s) අනුව වේගයේ SI ඒකකය m/s වේ."
+          }
+        ],
+        en: [
+          {
+            g: "g6", topic: "Geography",
+            q: "What is the administrative capital of Sri Lanka?",
+            opts: ["Sri Jayawardenepura Kotte", "Kandy", "Galle", "Jaffna"],
+            ans: 0,
+            exp: "Sri Jayawardenepura Kotte is Sri Lanka's administrative capital."
+          },
+          {
+            g: "g6", topic: "History",
+            q: "In which district is Sigiriya located?",
+            opts: ["Kandy", "Matale", "Anuradhapura", "Kurunegala"],
+            ans: 1,
+            exp: "Sigiriya is located in the Matale District and is famous for its ancient rock fortress."
+          },
+          {
+            g: "g7", topic: "Science",
+            q: "What is the chemical symbol for water?",
+            opts: ["CO2", "H2O", "O2", "NaCl"],
+            ans: 1,
+            exp: "Water is made of two hydrogen atoms and one oxygen atom (H₂O)."
+          },
+          {
+            g: "g8", topic: "General Knowledge",
+            q: "Which is the largest ocean on Earth?",
+            opts: ["Indian Ocean", "Atlantic Ocean", "Pacific Ocean", "Arctic Ocean"],
+            ans: 2,
+            exp: "The Pacific Ocean is the largest and deepest ocean on Earth."
+          },
+          {
+            g: "g9", topic: "Science",
+            q: "What process do green plants use to make food using sunlight?",
+            opts: ["Respiration", "Photosynthesis", "Evaporation", "Diffusion"],
+            ans: 1,
+            exp: "Photosynthesis converts light energy, carbon dioxide, and water into glucose."
+          },
+          {
+            g: "g10", topic: "ICT",
+            q: "What does CPU stand for?",
+            opts: ["Central Processing Unit", "Computer Power Unit", "Control Program Utility", "Core Processor User"],
+            ans: 0,
+            exp: "CPU stands for Central Processing Unit, which executes program instructions."
+          },
+          {
+            g: "ol", topic: "Science",
+            q: "What is the SI unit of electric current?",
+            opts: ["Volt (V)", "Ampere (A)", "Ohm (Ω)", "Watt (W)"],
+            ans: 1,
+            exp: "Electric current is measured in amperes (A) in the SI system."
+          },
+          {
+            g: "al", topic: "Physics",
+            q: "What is the SI unit of speed?",
+            opts: ["km/h", "m/s", "N", "J"],
+            ans: 1,
+            exp: "Speed is distance per unit time, so its SI unit is meters per second (m/s)."
+          }
+        ]
+      };
+
+      const langSelect = document.getElementById("langSelect");
+      const gradeSelect = document.getElementById("gradeSelect");
+      const modeSelect = document.getElementById("modeSelect");
+      const appBox = document.getElementById("appBox");
+      const reviewBox = document.getElementById("reviewBox");
+      const nextBtn = document.getElementById("nextBtn");
+
+      function safeStorageGet(key, fallback) {
+        try {
+          const val = localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function safeStorageSet(key, val) {
+        try {
+          localStorage.setItem(key, val);
+        } catch (_) {}
+      }
+
+      let soundEnabled = true;
+      let audioCtx = null;
+      let timerId = null;
+
+      function getTodayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+      }
+
+      const savedDate = safeStorageGet("dragomind_daily_date", "");
+      const todayKey = getTodayKey();
+      let dailyData = savedDate !== todayKey
+        ? { correct: 0, claimed: false }
+        : {
+            correct: Number(safeStorageGet("dragomind_daily_correct", "0")) || 0,
+            claimed: safeStorageGet("dragomind_daily_claimed", "0") === "1"
+          };
+
+      function saveDailyData() {
+        safeStorageSet("dragomind_daily_date", getTodayKey());
+        safeStorageSet("dragomind_daily_correct", String(dailyData.correct));
+        safeStorageSet("dragomind_daily_claimed", dailyData.claimed ? "1" : "0");
+      }
+
+      function playTone(type) {
+        if (!soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          const now = audioCtx.currentTime;
+          if (type === "hit") {
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now); osc.stop(now + 0.16);
+          } else if (type === "hurt") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(95, now + 0.22);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+            osc.start(now); osc.stop(now + 0.24);
+          } else if (type === "skill") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.exponentialRampToValueAtTime(740, now + 0.18);
+            gain.gain.setValueAtTime(0.1, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now); osc.stop(now + 0.2);
+          }
+        } catch (_) {}
+      }
+
+      function triggerShake() {
+        appBox.classList.remove("shake");
+        void appBox.offsetWidth;
+        appBox.classList.add("shake");
+      }
+
+      let state = {
+        knightHp: 100,
+        knightMaxHp: 100,
+        dragonHp: 100,
+        dragonMaxHp: 100,
+        xp: 0,
+        streak: 0,
+        bestXp: Number(safeStorageGet("dragomind_best_xp", "0")) || 0,
+        turn: 1,
+        qNumber: 1,
+        timeLeft: QUESTION_TIME_SEC,
+        flameArmed: false,
+        shieldArmed: false,
+        fiftyUsed: false,
+        locked: false,
+        currentQ: null
+      };
+
+      function getRankName() {
+        const totalScore = state.bestXp + state.xp;
+        if (totalScore >= 500) return "🐉 Dragon Slayer";
+        if (totalScore >= 250) return "🔥 Flame Guardian";
+        if (totalScore >= 100) return "⚔️ Iron Knight";
+        return "🛡️ Novice Squire";
+      }
+
+      function getLevel() {
+        return Math.floor((state.qNumber - 1) / QUESTIONS_PER_LEVEL) + 1;
+      }
+
+      function isBossLevel() {
+        return getLevel() % 3 === 0;
+      }
+
+      function getGradeKey() {
+        return `${langSelect.value}_${gradeSelect.value}`;
+      }
+
+      function loadGradeProgress() {
+        const saved = Number(safeStorageGet(`dragomind_q_${getGradeKey()}`, "1")) || 1;
+        state.qNumber = Math.min(Math.max(1, saved), MAX_QUESTIONS_PER_GRADE);
+        syncEnemyForLevel();
+      }
+
+      function saveGradeProgress() {
+        safeStorageSet(`dragomind_q_${getGradeKey()}`, String(state.qNumber));
+      }
+
+      function syncEnemyForLevel() {
+        if (isBossLevel()) {
+          state.dragonMaxHp = 160;
+          state.dragonHp = Math.min(state.dragonHp > 0 ? Math.max(state.dragonHp, 120) : 160, 160);
+        } else {
+          state.dragonMaxHp = 100;
+          if (state.dragonHp > 100) state.dragonHp = 100;
+          if (state.dragonHp <= 0) state.dragonHp = 100;
+        }
+      }
+
+      function stopTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function updateTimerUi() {
+        const pct = Math.max(0, (state.timeLeft / QUESTION_TIME_SEC) * 100);
+        document.getElementById("timerFill").style.width = `${pct}%`;
+        document.getElementById("timerLabel").textContent =
+          langSelect.value === "si" ? `⏱️ කාලය: ${state.timeLeft}s` : `⏱️ Time: ${state.timeLeft}s`;
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.timeLeft = QUESTION_TIME_SEC;
+        updateTimerUi();
+        timerId = setInterval(() => {
+          if (state.locked || state.knightHp <= 0 || state.dragonHp <= 0) {
+            stopTimer();
+            return;
+          }
+          state.timeLeft -= 1;
+          updateTimerUi();
+          if (state.timeLeft <= 0) {
+            stopTimer();
+            handleAnswer(-1, true);
+          }
+        }, 1000);
+      }
+
+      function makeOptions(correctVal, step = 5, seed = 1) {
+        const set = new Set([correctVal]);
+        let offset = step;
+        let guard = 0;
+        while (set.size < 4 && guard < 40) {
+          set.add(correctVal + offset);
+          if (set.size < 4 && correctVal - offset > 0) {
+            set.add(correctVal - offset);
+          }
+          offset += step;
+          guard++;
+        }
+        const opts = Array.from(set).slice(0, 4).map(String);
+        const ansIdx = seed % 4;
+        const correctStr = String(correctVal);
+        const filtered = opts.filter(x => x !== correctStr);
+        filtered.splice(ansIdx, 0, correctStr);
+        return { opts: filtered, ans: ansIdx };
+      }
+
+      function getQuestionForNumber(qNum) {
+        const lang = langSelect.value;
+        const grade = gradeSelect.value;
+        const gradeInfo = GRADE_LABELS[grade] || GRADE_LABELS.g6;
+        const customList = (CUSTOM_BANK[lang] || []).filter(item => item.g === grade);
+
+        if (customList.length > 0 && qNum % 5 === 1) {
+          const picked = customList[Math.floor(qNum / 5) % customList.length];
+          return { topic: `${gradeInfo[lang]} • ${picked.topic}`, q: picked.q, opts: picked.opts, ans: picked.ans, exp: picked.exp };
+        }
+
+        const gradeBoost = gradeInfo.boost;
+        const a = ((qNum * 7) % (35 * gradeBoost)) + gradeBoost;
+        const b = ((qNum * 3) % (14 * gradeBoost)) + 2;
+
+        if (qNum % 3 === 1) {
+          const ansVal = a * b;
+          const built = makeOptions(ansVal, Math.max(2, b), qNum);
+          return {
+            topic: `${gradeInfo[lang]} • ${lang === "si" ? "ගණිතය" : "Math"}`,
+            q: lang === "si"
+              ? `[${gradeInfo.si} | #${qNum}] ${a} × ${b} හි අගය කුමක්ද?`
+              : `[${gradeInfo.en} | #${qNum}] What is ${a} × ${b}?`,
+            opts: built.opts,
+            ans: built.ans,
+            exp: lang === "si"
+              ? `${a} × ${b} ගුණ කළ විට ලැබෙන පිළිතුර ${ansVal} වේ.`
+              : `Multiplying ${a} by ${b} gives ${ansVal}.`
+          };
+        } else if (qNum % 3 === 2) {
+          const ansVal = a + b;
+          const built = makeOptions(ansVal, Math.max(2, Math.floor(b / 2) + 1), qNum);
+          return {
+            topic: `${gradeInfo[lang]} • ${lang === "si" ? "ගණිතය" : "Math"}`,
+            q: lang === "si"
+              ? `[${gradeInfo.si} | #${qNum}] ${a} + ${b} හි අගය කුමක්ද?`
+              : `[${gradeInfo.en} | #${qNum}] What is ${a} + ${b}?`,
+            opts: built.opts,
+            ans: built.ans,
+            exp: lang === "si"
+              ? `${a} සහ ${b} එකතු කළ විට ${ansVal} ලැබේ.`
+              : `Adding ${a} and ${b} equals ${ansVal}.`
+          };
+        } else {
+          const step = b;
+          const t1 = a;
+          const t2 = a + step;
+          const t3 = a + step * 2;
+          const nextVal = a + step * 3;
+          const built = makeOptions(nextVal, Math.max(2, step), qNum);
+          return {
+            topic: `${gradeInfo[lang]} • ${lang === "si" ? "තර්කනය" : "Logic"}`,
+            q: lang === "si"
+              ? `[${gradeInfo.si} | #${qNum}] රටාව සම්පූර්ණ කරන්න: ${t1}, ${t2}, ${t3}, ___ ?`
+              : `[${gradeInfo.en} | #${qNum}] Complete the pattern: ${t1}, ${t2}, ${t3}, ___ ?`,
+            opts: built.opts,
+            ans: built.ans,
+            exp: lang === "si"
+              ? `මෙහි සෑම පදයකටම +${step} බැගින් එකතු වේ (${t3} + ${step} = ${nextVal}).`
+              : `Each term increases by +${step} (${t3} + ${step} = ${nextVal}).`
+          };
+        }
+      }
+
+      function updateQuestBanner() {
+        const banner = document.getElementById("questBanner");
+        const textEl = document.getElementById("questText");
+        const statusEl = document.getElementById("questStatus");
+        const shownCorrect = Math.min(dailyData.correct, DAILY_TARGET);
+
+        textEl.textContent = langSelect.value === "si"
+          ? `🎯 අද Quest එක: හරි උත්තර ${DAILY_TARGET}ක් දෙන්න (+40 XP)`
+          : `🎯 Daily Quest: Answer ${DAILY_TARGET} questions correctly (+40 XP)`;
+
+        if (dailyData.claimed) {
+          banner.classList.add("quest-done");
+          statusEl.textContent = langSelect.value === "si" ? "✅ සම්පූර්ණයි (+40 XP)" : "✅ Completed (+40 XP)";
+        } else {
+          banner.classList.remove("quest-done");
+          statusEl.textContent = `${shownCorrect} / ${DAILY_TARGET}`;
+        }
+      }
+
+      function updateHud() {
+        const is2p = modeSelect.value === "2p";
+        const grade = gradeSelect.value;
+        const gradeInfo = GRADE_LABELS[grade] || GRADE_LABELS.g6;
+        const level = getLevel();
+        const qInLevel = ((state.qNumber - 1) % QUESTIONS_PER_LEVEL) + 1;
+        const boss = isBossLevel();
+
+        document.getElementById("p1Label").textContent =
+          `🛡️ ${is2p ? "Player 1 (Knight)" : "Knight"}: ${Math.max(0, state.knightHp)} / ${state.knightMaxHp} HP`;
+
+        const dragonCard = document.getElementById("dragonCard");
+        dragonCard.classList.toggle("boss-card", boss && !is2p);
+
+        const enemyName = is2p
+          ? "Player 2 (Dragon)"
+          : (boss ? "MEGA DRAGON BOSS 🔥" : "Dragon");
+
+        document.getElementById("p2Label").textContent =
+          `🐉 ${enemyName}: ${Math.max(0, state.dragonHp)} / ${state.dragonMaxHp} HP`;
+
+        document.getElementById("knightBar").style.width =
+          `${Math.max(0, (state.knightHp / state.knightMaxHp) * 100)}%`;
+        document.getElementById("dragonBar").style.width =
+          `${Math.max(0, (state.dragonHp / state.dragonMaxHp) * 100)}%`;
+
+        document.getElementById("levelInfo").innerHTML =
+          `Level: ${level} (Q ${qInLevel}/${QUESTIONS_PER_LEVEL} in Level)` +
+          (boss && !is2p ? `<span class="boss-badge">BOSS LEVEL</span>` : "");
+
+        document.getElementById("gradeProgress").textContent =
+          `${gradeInfo.en} Q: ${state.qNumber.toLocaleString()} / ${MAX_QUESTIONS_PER_GRADE.toLocaleString()}`;
+
+        document.getElementById("turnText").textContent =
+          `Turn: ${state.turn === 1 ? "Player 1" : (is2p ? "Player 2" : "Knight")}`;
+        document.getElementById("xpText").textContent = `XP: ${state.xp.toLocaleString()}`;
+        document.getElementById("streakText").textContent = `Streak: ${state.streak}`;
+        document.getElementById("highText").textContent = `Best XP: ${state.bestXp.toLocaleString()}`;
+        document.getElementById("rankTag").textContent = `Rank: ${getRankName()}`;
+
+        const flameBtn = document.getElementById("flameBtn");
+        const healBtn = document.getElementById("healBtn");
+        const shieldBtn = document.getElementById("shieldBtn");
+        const fiftyBtn = document.getElementById("fiftyBtn");
+
+        flameBtn.disabled = state.locked || state.flameArmed || state.streak < 2;
+        flameBtn.classList.toggle("active-buff", state.flameArmed);
+        flameBtn.textContent = state.flameArmed
+          ? "🔥 Flame Slash READY (+15 DMG)"
+          : `🔥 Flame Slash (Streak ${state.streak}/2)`;
+
+        healBtn.disabled = state.locked || state.xp < 30 || state.knightHp >= state.knightMaxHp;
+        shieldBtn.disabled = state.locked || state.xp < 25 || state.shieldArmed;
+        shieldBtn.classList.toggle("active-buff", state.shieldArmed);
+        shieldBtn.textContent = state.shieldArmed
+          ? "🛡️ Shield ACTIVE"
+          : "🛡️ Shield Next Hit (25 XP)";
+
+        fiftyBtn.disabled = state.locked || state.xp < 20 || state.fiftyUsed;
+        document.getElementById("soundBtn").textContent = soundEnabled ? "🔊 Sound" : "🔇 Muted";
+        updateQuestBanner();
+      }
+
+      function renderBattleEndSummary(winMsg) {
+        const level = getLevel();
+        const gradeInfo = GRADE_LABELS[gradeSelect.value] || GRADE_LABELS.g6;
+        const summaryHtml = `
+          <div class="summary-card">
+            <strong>📊 Battle Summary</strong><br/>
+            Grade: ${gradeInfo.en} • Reached Level: ${level}<br/>
+            Current Grade Q: ${state.qNumber.toLocaleString()} / ${MAX_QUESTIONS_PER_GRADE.toLocaleString()}<br/>
+            Battle XP: ${state.xp.toLocaleString()} • Best XP: ${state.bestXp.toLocaleString()}
+          </div>
+        `;
+        document.getElementById("questionText").innerHTML = `${winMsg} Click <strong>Restart</strong> to battle again.${summaryHtml}`;
+        document.getElementById("optionsList").innerHTML = "";
+      }
+
+      function renderQuestion() {
+        stopTimer();
+        reviewBox.classList.remove("show");
+        state.fiftyUsed = false;
+
+        if (state.knightHp <= 0 || state.dragonHp <= 0) {
+          const winMsg = state.dragonHp <= 0
+            ? (isBossLevel() ? "👑 MEGA BOSS DEFEATED! Victory!" : "🏆 Victory! Dragon defeated!")
+            : "💥 Defeat! Knight ran out of HP.";
+          renderBattleEndSummary(winMsg);
+          updateHud();
+          return;
+        }
+
+        const current = getQuestionForNumber(state.qNumber);
+        state.currentQ = current;
+        state.locked = false;
+        document.getElementById("topicTag").textContent = current.topic;
+        document.getElementById("questionText").textContent = current.q;
+
+        const listEl = document.getElementById("optionsList");
+        listEl.innerHTML = "";
+        current.opts.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "option";
+          btn.dataset.idx = String(idx);
+          btn.textContent = opt;
+          btn.onclick = () => handleAnswer(idx, false);
+          listEl.appendChild(btn);
+        });
+
+        updateHud();
+        startTimer();
+      }
+
+      function handleAnswer(chosenIdx, timedOut = false) {
+        if (state.locked || !state.currentQ) return;
+        state.locked = true;
+        stopTimer();
+
+        const current = state.currentQ;
+        const correct = !timedOut && chosenIdx === current.ans;
+        const is2p = modeSelect.value === "2p";
+        const boss = isBossLevel() && !is2p;
+
+        const optionBtns = document.querySelectorAll("#optionsList button.option");
+        optionBtns.forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === current.ans) btn.classList.add("correct-ans");
+          if (idx === chosenIdx && !correct) btn.classList.add("wrong-ans");
+        });
+
+        const fb = document.getElementById("feedbackText");
+        const ansEl = document.getElementById("answerText");
+        const expEl = document.getElementById("explainText");
+
+        if (correct) {
+          state.streak += 1;
+          const crit = state.streak >= 3;
+          let dmg = 22 + (crit ? 12 : 0);
+          if (state.flameArmed) {
+            dmg += 15;
+            state.flameArmed = false;
+          }
+          let xpGain = (15 + state.streak * 5) + (boss ? 15 : 0);
+
+          dailyData.correct += 1;
+          let questBonusMsg = "";
+          if (dailyData.correct >= DAILY_TARGET && !dailyData.claimed) {
+            dailyData.claimed = true;
+            xpGain += 40;
+            questBonusMsg = " 🎯 Daily Quest +40 XP!";
+          }
+          saveDailyData();
+
+          state.xp += xpGain;
+          if (state.xp > state.bestXp) {
+            state.bestXp = state.xp;
+            safeStorageSet("dragomind_best_xp", String(state.bestXp));
+          }
+
+          playTone("hit");
+          const hitPrefix = crit ? "💥 CRITICAL HIT!" : "⚔️ Correct!";
+          if (!is2p || state.turn === 1) {
+            state.dragonHp -= dmg;
+            fb.textContent = `${hitPrefix} Dealt ${dmg} DMG (+${xpGain} XP)!${questBonusMsg}`;
+          } else {
+            state.knightHp -= dmg;
+            fb.textContent = `🔥 Correct! Player 2 dealt ${dmg} DMG (+${xpGain} XP)!${questBonusMsg}`;
+          }
+        } else {
+          state.streak = 0;
+          state.flameArmed = false;
+
+          if (!is2p) {
+            let enemyDmg = boss ? 28 : 20;
+            if (state.shieldArmed) {
+              enemyDmg = Math.max(5, Math.floor(enemyDmg / 2));
+              state.shieldArmed = false;
+              fb.textContent = timedOut
+                ? `⏱️ Time up! Shield blocked half — took ${enemyDmg} DMG.`
+                : `🛡️ Wrong! Shield blocked half — took ${enemyDmg} DMG.`;
+            } else {
+              fb.textContent = timedOut
+                ? `⏱️ Time up! ${boss ? "Mega Boss" : "Dragon"} hit for ${enemyDmg} DMG.`
+                : `❌ Wrong! ${boss ? "Mega Boss" : "Dragon"} hit for ${enemyDmg} DMG.`;
+            }
+            state.knightHp -= enemyDmg;
+            playTone("hurt");
+            triggerShake();
+          } else {
+            fb.textContent = timedOut ? "⏱️ Time up! No damage dealt." : "❌ Wrong! No damage dealt.";
+            playTone("hurt");
+          }
+        }
+
+        if (is2p) {
+          state.turn = state.turn === 1 ? 2 : 1;
+        }
+
+        const correctText = current.opts[current.ans];
+        ansEl.textContent = langSelect.value === "si"
+          ? `✅ හරි පිළිතුර: ${correctText}`
+          : `✅ Correct Answer: ${correctText}`;
+
+        expEl.textContent = langSelect.value === "si"
+          ? `💡 පැහැදිලි කිරීම: ${current.exp}`
+          : `💡 Explanation: ${current.exp}`;
+
+        const battleEnded = state.knightHp <= 0 || state.dragonHp <= 0;
+        nextBtn.textContent = battleEnded
+          ? (langSelect.value === "si" ? "Battle Result බලන්න →" : "See Battle Result →")
+          : (langSelect.value === "si" ? "ඊළඟ ප්‍රශ්නය →" : "Next Question →");
+
+        reviewBox.classList.add("show");
+        updateHud();
+      }
+
+      nextBtn.addEventListener("click", () => {
+        if (!state.locked) return;
+        if (state.knightHp > 0 && state.dragonHp > 0 && state.qNumber < MAX_QUESTIONS_PER_GRADE) {
+          state.qNumber += 1;
+          saveGradeProgress();
+          syncEnemyForLevel();
+        }
+        renderQuestion();
+      });
+
+      document.getElementById("resetGradeBtn").addEventListener("click", () => {
+        safeStorageSet(`dragomind_q_${getGradeKey()}`, "1");
+        state.qNumber = 1;
+        restartBattle();
+      });
+
+      document.getElementById("flameBtn").addEventListener("click", () => {
+        if (state.locked || state.streak < 2 || state.flameArmed) return;
+        state.flameArmed = true;
+        playTone("skill");
+        reviewBox.classList.add("show");
+        document.getElementById("feedbackText").textContent = "🔥 Flame Slash armed! Next correct answer deals +15 bonus DMG!";
+        document.getElementById("answerText").textContent = "";
+        document.getElementById("explainText").textContent = "";
+        updateHud();
+      });
+
+      document.getElementById("healBtn").addEventListener("click", () => {
+        if (state.locked || state.xp < 30 || state.knightHp >= state.knightMaxHp) return;
+        state.xp -= 30;
+        state.knightHp = Math.min(state.knightMaxHp, state.knightHp + 25);
+        playTone("skill");
+        reviewBox.classList.add("show");
+        document.getElementById("feedbackText").textContent = "🧪 Drank Heal Potion! Restored +25 HP.";
+        document.getElementById("answerText").textContent = "";
+        document.getElementById("explainText").textContent = "";
+        updateHud();
+      });
+
+      document.getElementById("shieldBtn").addEventListener("click", () => {
+        if (state.locked || state.xp < 25 || state.shieldArmed) return;
+        state.xp -= 25;
+        state.shieldArmed = true;
+        playTone("skill");
+        reviewBox.classList.add("show");
+        document.getElementById("feedbackText").textContent = "🛡️ Dragon Shield active! Next enemy attack is reduced.";
+        document.getElementById("answerText").textContent = "";
+        document.getElementById("explainText").textContent = "";
+        updateHud();
+      });
+
+      document.getElementById("fiftyBtn").addEventListener("click", () => {
+        if (state.locked || state.xp < 20 || state.fiftyUsed || !state.currentQ) return;
+        state.xp -= 20;
+        state.fiftyUsed = true;
+        playTone("skill");
+
+        const wrongBtns = Array.from(document.querySelectorAll("#optionsList button.option"))
+          .filter((_, idx) => idx !== state.currentQ.ans);
+
+        wrongBtns.slice(0, 2).forEach(btn => {
+          btn.disabled = true;
+          btn.style.opacity = "0.25";
+        });
+
+        updateHud();
+      });
+
+      document.getElementById("soundBtn").addEventListener("click", () => {
+        soundEnabled = !soundEnabled;
+        updateHud();
+      });
+
+      function restartBattle() {
+        stopTimer();
+        state.knightHp = state.knightMaxHp;
+        state.dragonHp = isBossLevel() && modeSelect.value !== "2p" ? 160 : 100;
+        state.dragonMaxHp = isBossLevel() && modeSelect.value !== "2p" ? 160 : 100;
+        state.xp = 0;
+        state.streak = 0;
+        state.turn = 1;
+        state.flameArmed = false;
+        state.shieldArmed = false;
+        state.fiftyUsed = false;
+        state.locked = false;
+        updateHud();
+        renderQuestion();
+      }
+
+      function onGradeOrLangChange() {
+        loadGradeProgress();
+        restartBattle();
+      }
+
+      document.getElementById("restartBtn").addEventListener("click", restartBattle);
+      langSelect.addEventListener("change", onGradeOrLangChange);
+      gradeSelect.addEventListener("change", onGradeOrLangChange);
+      modeSelect.addEventListener("change", restartBattle);
+
+      loadGradeProgress();
+      updateHud();
+      renderQuestion();
+    })();
+  </script>
+</body>
+</html>
